@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Video Streaming Test - Angular Integration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        video {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .input-group {
+            margin: 20px 0;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 200px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .video-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .video-section {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #fafafa;
+        }
+        .video-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Challenge Video Streaming Test</h1>
+        <p>Test challenge intro video streaming with the same implementation as Angular UI:</p>
+        
+        <div class="input-group">
+            <label for="challengeId">Challenge ID:</label>
+            <input type="number" id="challengeId" value="1" placeholder="Enter challenge ID">
+        </div>
+        
+        <button onclick="loadStreamingVideo()">🎥 Load Streaming Video</button>
+        <button onclick="loadDirectVideo()">🔗 Load Direct Video</button>
+        <button onclick="testEndpoints()">🔍 Test Endpoints</button>
+        
+        <div id="status" class="status info">Enter a challenge ID and click "Load Streaming Video"</div>
+    </div>
+
+    <div class="comparison">
+        <div class="video-section">
+            <h3>🎥 Streaming Video (Same as Angular)</h3>
+            <video id="streamingVideo" controls preload="metadata">
+                <source id="streamingSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <div class="video-info">
+                <h4>📊 Streaming Video Info</h4>
+                <div id="streamingInfo">No video loaded</div>
+                <div class="status" id="streamingStatus">Ready to load</div>
+            </div>
+        </div>
+
+        <div class="video-section">
+            <h3>🔗 Direct Video (Fallback)</h3>
+            <video id="directVideo" controls preload="metadata">
+                <source id="directSource" src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <div class="video-info">
+                <h4>📊 Direct Video Info</h4>
+                <div id="directInfo">No video loaded</div>
+                <div class="status" id="directStatus">Ready to load</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div style="margin-bottom: 20px;">
+            <button onclick="clearAll()">🗑️ Clear All</button>
+        </div>
+        
+        <div class="video-info">
+            <h3>🔧 Debug Information</h3>
+            <div id="debugInfo">Click buttons above to test...</div>
+        </div>
+    </div>
+
+    <script>
+        const challengeIdInput = document.getElementById('challengeId');
+        const streamingVideo = document.getElementById('streamingVideo');
+        const streamingSource = document.getElementById('streamingSource');
+        const directVideo = document.getElementById('directVideo');
+        const directSource = document.getElementById('directSource');
+        
+        const status = document.getElementById('status');
+        const streamingStatus = document.getElementById('streamingStatus');
+        const directStatus = document.getElementById('directStatus');
+        
+        const streamingInfo = document.getElementById('streamingInfo');
+        const directInfo = document.getElementById('directInfo');
+        const debugInfo = document.getElementById('debugInfo');
+
+        let challengeData = null;
+
+        function updateStatus(element, message, type = 'info') {
+            element.textContent = message;
+            element.className = `status ${type}`;
+        }
+
+        function updateVideoInfo(video, infoElement, statusElement, videoName) {
+            const info = `
+                <strong>Duration:</strong> ${video.duration || 'Unknown'}<br>
+                <strong>Current Time:</strong> ${video.currentTime || 0}<br>
+                <strong>Video Width:</strong> ${video.videoWidth || 'Unknown'}<br>
+                <strong>Video Height:</strong> ${video.videoHeight || 'Unknown'}<br>
+                <strong>Ready State:</strong> ${video.readyState}<br>
+                <strong>Network State:</strong> ${video.networkState}<br>
+                <strong>Paused:</strong> ${video.paused}<br>
+                <strong>Source:</strong> ${video.currentSrc || 'None'}<br>
+                <strong>Loading:</strong> ${video.networkState === 1 ? 'Yes' : 'No'}
+            `;
+            infoElement.innerHTML = info;
+        }
+
+        function updateDebugInfo(message) {
+            debugInfo.innerHTML = message;
+        }
+
+        async function loadChallengeData() {
+            const challengeId = challengeIdInput.value;
+            if (!challengeId) {
+                updateStatus(status, 'Please enter a challenge ID', 'error');
+                return;
+            }
+            
+            try {
+                updateStatus(status, 'Loading challenge data...', 'info');
+                
+                const response = await fetch(`http://localhost:8080/api/challenges/${challengeId}`, {
+                    headers: {
+                        'Authorization': 'Bearer YOUR_TOKEN_HERE', // You'll need to add your actual token
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                challengeData = data;
+                
+                updateStatus(status, `Challenge data loaded: ${data.data?.title || 'Unknown'}`, 'success');
+                updateDebugInfo(`
+                    <strong>Challenge Data:</strong><br>
+                    <strong>Title:</strong> ${data.data?.title || 'Unknown'}<br>
+                    <strong>ID:</strong> ${data.data?.id || 'Unknown'}<br>
+                    <strong>Has Intro Video:</strong> ${data.data?.media?.introVideo?.url ? 'Yes' : 'No'}<br>
+                    <strong>Original Video URL:</strong> ${data.data?.media?.introVideo?.url || 'None'}<br>
+                    <strong>Video Duration:</strong> ${data.data?.media?.introVideo?.duration || 'Unknown'} seconds
+                `);
+                
+                return data;
+            } catch (error) {
+                updateStatus(status, `Error loading challenge data: ${error.message}`, 'error');
+                updateDebugInfo(`<strong>Error:</strong> ${error.message}<br>
+                    <strong>Note:</strong> You may need to add a valid Authorization token or the challenge may not exist.`);
+                return null;
+            }
+        }
+
+        function loadStreamingVideo() {
+            const challengeId = challengeIdInput.value;
+            if (!challengeId) {
+                updateStatus(status, 'Please enter a challenge ID', 'error');
+                return;
+            }
+            
+            // Use the same URL format as Angular
+            const streamingUrl = `http://localhost:8080/api/challenges/${challengeId}/intro-video/stream`;
+            streamingSource.src = streamingUrl;
+            streamingVideo.load();
+            updateStatus(status, `Loading streaming video for ID: ${challengeId}`, 'info');
+        }
+
+        function loadDirectVideo() {
+            if (!challengeData?.data?.media?.introVideo?.url) {
+                updateStatus(status, 'Please load challenge data first or no video URL available', 'error');
+                return;
+            }
+            
+            const directUrl = challengeData.data.media.introVideo.url;
+            directSource.src = directUrl;
+            directVideo.crossOrigin = 'anonymous'; // For S3 URLs
+            directVideo.load();
+            updateStatus(status, 'Loading direct video URL', 'info');
+        }
+
+        async function testEndpoints() {
+            const challengeId = challengeIdInput.value;
+            if (!challengeId) {
+                updateStatus(status, 'Please enter a challenge ID', 'error');
+                return;
+            }
+            
+            updateStatus(status, 'Testing endpoints...', 'info');
+            
+            const streamingUrl = `http://localhost:8080/api/challenges/${challengeId}/intro-video/stream`;
+            const challengeUrl = `http://localhost:8080/api/challenges/${challengeId}`;
+            
+            try {
+                // Test streaming endpoint
+                const streamingResponse = await fetch(streamingUrl, { method: 'HEAD' });
+                const streamingHeaders = {};
+                for (let [key, value] of streamingResponse.headers.entries()) {
+                    streamingHeaders[key] = value;
+                }
+                
+                // Test challenge endpoint
+                const challengeResponse = await fetch(challengeUrl, { method: 'HEAD' });
+                
+                const debugHtml = `
+                    <strong>Endpoint Tests:</strong><br><br>
+                    <strong>1. Streaming Endpoint:</strong><br>
+                    <strong>URL:</strong> ${streamingUrl}<br>
+                    <strong>Status:</strong> ${streamingResponse.status} ${streamingResponse.statusText}<br>
+                    <strong>Content-Type:</strong> ${streamingResponse.headers.get('content-type') || 'Not set'}<br>
+                    <strong>Content-Length:</strong> ${streamingResponse.headers.get('content-length') || 'Not set'}<br>
+                    <strong>Accept-Ranges:</strong> ${streamingResponse.headers.get('accept-ranges') || 'Not set'}<br><br>
+                    
+                    <strong>2. Challenge Endpoint:</strong><br>
+                    <strong>URL:</strong> ${challengeUrl}<br>
+                    <strong>Status:</strong> ${challengeResponse.status} ${challengeResponse.statusText}<br><br>
+                    
+                    <strong>All Streaming Headers:</strong><br>
+                    <pre style="font-size: 12px; background: #f5f5f5; padding: 10px; border-radius: 4px;">${JSON.stringify(streamingHeaders, null, 2)}</pre>
+                `;
+                updateDebugInfo(debugHtml);
+                updateStatus(status, `Endpoint tests completed - Streaming: ${streamingResponse.status}, Challenge: ${challengeResponse.status}`, 'success');
+                
+            } catch (error) {
+                updateDebugInfo(`<strong>Error testing endpoints:</strong> ${error.message}`);
+                updateStatus(status, 'Error testing endpoints', 'error');
+            }
+        }
+
+        function clearAll() {
+            streamingSource.src = '';
+            directSource.src = '';
+            streamingVideo.load();
+            directVideo.load();
+            updateStatus(status, 'All videos cleared');
+            updateStatus(streamingStatus, 'Ready to load');
+            updateStatus(directStatus, 'Ready to load');
+            streamingInfo.innerHTML = 'No video loaded';
+            directInfo.innerHTML = 'No video loaded';
+            challengeData = null;
+            updateDebugInfo('All cleared and ready for new tests');
+        }
+
+        // Event listeners for streaming video
+        streamingVideo.addEventListener('loadstart', () => {
+            updateStatus(streamingStatus, 'Streaming video loading started...', 'info');
+        });
+
+        streamingVideo.addEventListener('loadedmetadata', () => {
+            updateStatus(streamingStatus, 'Streaming video metadata loaded successfully!', 'success');
+            updateVideoInfo(streamingVideo, streamingInfo, streamingStatus, 'Streaming Video');
+        });
+
+        streamingVideo.addEventListener('canplay', () => {
+            updateStatus(streamingStatus, 'Streaming video can start playing', 'success');
+        });
+
+        streamingVideo.addEventListener('error', (e) => {
+            const error = streamingVideo.error;
+            let errorMessage = 'Unknown error';
+            if (error) {
+                switch (error.code) {
+                    case 1: errorMessage = 'Video loading aborted'; break;
+                    case 2: errorMessage = 'Network error'; break;
+                    case 3: errorMessage = 'Video decoding error'; break;
+                    case 4: errorMessage = 'Video format not supported'; break;
+                }
+            }
+            updateStatus(streamingStatus, `Streaming Video Error: ${errorMessage}`, 'error');
+        });
+
+        streamingVideo.addEventListener('play', () => {
+            updateStatus(streamingStatus, 'Streaming video is playing!', 'success');
+        });
+
+        streamingVideo.addEventListener('pause', () => {
+            updateStatus(streamingStatus, 'Streaming video paused', 'info');
+        });
+
+        // Event listeners for direct video
+        directVideo.addEventListener('loadstart', () => {
+            updateStatus(directStatus, 'Direct video loading started...', 'info');
+        });
+
+        directVideo.addEventListener('loadedmetadata', () => {
+            updateStatus(directStatus, 'Direct video metadata loaded successfully!', 'success');
+            updateVideoInfo(directVideo, directInfo, directStatus, 'Direct Video');
+        });
+
+        directVideo.addEventListener('canplay', () => {
+            updateStatus(directStatus, 'Direct video can start playing', 'success');
+        });
+
+        directVideo.addEventListener('error', (e) => {
+            const error = directVideo.error;
+            let errorMessage = 'Unknown error';
+            if (error) {
+                switch (error.code) {
+                    case 1: errorMessage = 'Video loading aborted'; break;
+                    case 2: errorMessage = 'Network error'; break;
+                    case 3: errorMessage = 'Video decoding error'; break;
+                    case 4: errorMessage = 'Video format not supported'; break;
+                }
+            }
+            updateStatus(directStatus, `Direct Video Error: ${errorMessage}`, 'error');
+        });
+
+        directVideo.addEventListener('play', () => {
+            updateStatus(directStatus, 'Direct video is playing!', 'success');
+        });
+
+        directVideo.addEventListener('pause', () => {
+            updateStatus(directStatus, 'Direct video paused', 'info');
+        });
+
+        // Auto-load when challenge ID changes
+        challengeIdInput.addEventListener('change', async () => {
+            if (challengeIdInput.value) {
+                await loadChallengeData();
+            }
+        });
+
+        // Initial setup
+        window.addEventListener('load', () => {
+            updateStatus(status, 'Ready to test challenge video streaming!', 'info');
+        });
+    </script>
+</body>
+</html>

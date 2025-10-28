@@ -1,0 +1,96 @@
+/* You can add global styles to this file, and also import other style files */
+
+// Custom variables
+:root {
+  --primary-color: #007bff;
+  --secondary-color: #6c757d;
+  --emotional-color: #FF6B6B;
+  --mental-color: #4ECDC4;
+  --physical-color: #45B7D1;
+  --success-color: #28a745;
+  --warning-color: #ffc107;
+  --danger-color: #dc3545;
+  --light-bg: #f8f9fa;
+  --dark-bg: #343a40;
+}
+
+// Global styles
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: var(--light-bg);
+}
+
+.btn-emotional {
+  background-color: var(--emotional-color);
+  border-color: var(--emotional-color);
+  color: white;
+}
+
+.btn-emotional:hover {
+  background-color: var(--emotional-color);
+  border-color: var(--emotional-color);
+  filter: brightness(0.9);
+}
+
+.btn-mental {
+  background-color: var(--mental-color);
+  border-color: var(--mental-color);
+  color: white;
+}
+
+.btn-mental:hover {
+  background-color: var(--mental-color);
+  border-color: var(--mental-color);
+  filter: brightness(0.9);
+}
+
+.btn-physical {
+  background-color: var(--physical-color);
+  border-color: var(--physical-color);
+  color: white;
+}
+
+.btn-physical:hover {
+  background-color: var(--physical-color);
+  border-color: var(--physical-color);
+  filter: brightness(0.9);
+}
+
+.card {
+  border: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.difficulty-badge {
+  &.beginner { background-color: #28a745; }
+  &.intermediate { background-color: #ffc107; color: #212529; }
+  &.advanced { background-color: #dc3545; }
+}
+
+.category-badge {
+  &.emotional { background-color: var(--emotional-color); }
+  &.mental { background-color: var(--mental-color); }
+  &.physical { background-color: var(--physical-color); }
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid var(--primary-color);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
